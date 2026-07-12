@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaintainIQ - Professional Operations & Maintenance Suite</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans pb-12">
+
+    <div id="loginGateScreen" class="fixed inset-0 bg-slate-900 z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border border-slate-200">
+            <div class="text-center mb-6">
+                <h1 class="text-3xl font-black tracking-tight text-blue-600">MaintainIQ</h1>
+                <p class="text-xs text-slate-400 mt-1">Central Security Gateway Verification</p>
+            </div>
+            
+            <div class="flex border-b border-slate-200 mb-6 text-sm font-bold">
+                <button onclick="toggleAuthView('login')" id="authTab-login" class="w-1/2 pb-3 text-blue-600 border-b-2 border-blue-600">Sign In</button>
+                <button onclick="toggleAuthView('signup')" id="authTab-signup" class="w-1/2 pb-3 text-slate-400 hover:text-slate-600">Create Account</button>
+            </div>
+
+            <form id="loginForm" onsubmit="handleSystemLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Select Role / Profile*</label>
+                    <select id="loginRole" class="w-full border border-slate-300 p-2.5 rounded-xl bg-white text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="admin"> Administrator</option>
+                        <option value="technician">Field Technician</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Username / Email*</label>
+                    <input type="text" id="loginUser" required placeholder="Enter username..." class="w-full border border-slate-300 p-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Secure Password*</label>
+                    <input type="password" id="loginPass" required placeholder="••••••••" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full py-3 bg-blue-600 text-white font-bold text-xs rounded-xl hover:bg-blue-700 shadow transition">
+                    Secure Login 
+                  </button>
+            </form>
+
+            <form id="signupForm" onsubmit="handleSystemSignup(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Choose Role*</label>
+                    <select id="signupRole" class="w-full border border-slate-300 p-2.5 rounded-xl bg-white text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="admin">Administrator</option>
+                        <option value="technician">Field Technician</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Desired Username / Email*</label>
+                    <input type="text" id="signupUser" required placeholder="Create username..." class="w-full border border-slate-300 p-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Password*</label>
+                    <input type="password" id="signupPass" required placeholder="••••••••" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Confirm Password*</label>
+                    <input type="password" id="signupConfirmPass" required placeholder="••••••••" class="w-full border border-slate-300 p-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full py-3 bg-green-600 text-white font-bold text-xs rounded-xl hover:bg-green-700 shadow transition">
+                    Register Account 
+                </button>
+            </form>
+
+            <div class="relative flex py-2 items-center my-4">
+                <div class="flex-grow border-t border-slate-200"></div>
+                <span class="flex-shrink mx-4 text-slate-400 font-bold text-[10px] uppercase tracking-wider">Public Access</span>
+                <div class="flex-grow border-t border-slate-200"></div>
+            </div>
+
+            <button onclick="accessAsPublicDashboard()" class="w-full text-center py-3 bg-slate-900 text-white font-bold text-xs rounded-xl hover:bg-black shadow transition">
+                 Access Public Monitoring Dashboard
+            </button>
+        </div>
+    </div>
+
+    <div id="mainApplicationDashboard" class="hidden">
+        
+        <header class="bg-slate-900 text-white shadow-md p-4 sticky top-0 z-50">
+            <div class="container mx-auto flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-black tracking-tight text-blue-500">MaintainIQ</h1>
+                    <p class="text-xs text-slate-400">Next-Gen Asset Matrix Management</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="currentSessionBadge" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider text-blue-400">
+                         Loading View...
+                    </span>
+                    <button onclick="logoutSystemGate()" class="bg-red-950/40 text-red-400 border border-red-900/50 hover:bg-red-900 hover:text-white text-xs px-3 py-1.5 rounded-lg font-bold transition">
+                         Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <nav class="bg-white border-b border-slate-200 sticky top-[72px] z-40 shadow-sm">
+            <div class="container mx-auto px-4 flex overflow-x-auto gap-2 py-3">
+                <button onclick="switchViewModule('dashboard')" id="modTab-dashboard" class="px-4 py-2 rounded-lg text-xs font-bold transition-all bg-blue-600 text-white shadow">
+                    Maintenance Dashboard
+                </button>
+                <button onclick="switchViewModule('assets')" id="modTab-assets" class="px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
+                     Assets Registry
+                </button>
+                <button onclick="switchViewModule('schedules')" id="modTab-schedules" class="px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
+                     Inspections Schedules
+                </button>
+                <button onclick="switchViewModule('technicians')" id="modTab-technicians" class="px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
+                    🔧 Technicians Performance Team
+                </button>
+                <button onclick="switchViewModule('adminPanel')" id="modTab-adminPanel" class="px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-slate-100 border border-dashed border-blue-400 hidden">
+                     Admin Command Console
+                </button>
+                <button onclick="switchViewModule('techPanel')" id="modTab-techPanel" class="px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-slate-100 border border-dashed border-green-500 hidden">
+                    Technician Workspace
+                </button>
+            </div>
+        </nav>
+
+        <main class="container mx-auto px-4 mt-6 max-w-6xl">
+            
+            <div id="moduleView-dashboard" class="space-y-6">
+                <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/60">
+                        <div class="text-xs font-bold uppercase text-slate-400">System Asset Population</div>
+                        <div id="statTotalAssets" class="text-2xl font-black text-slate-900 mt-1">0</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/60 border-l-4 border-l-red-500">
+                        <div class="text-xs font-bold uppercase text-red-500">Pending Incidents</div>
+                        <div id="statReported" class="text-2xl font-black text-red-600 mt-1">0</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/60 border-l-4 border-l-amber-500">
+                        <div class="text-xs font-bold uppercase text-amber-600">Active Repairs</div>
+                        <div id="statMaintenance" class="text-2xl font-black text-amber-600 mt-1">0</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/60 border-l-4 border-l-green-500">
+                        <div class="text-xs font-bold uppercase text-green-600">Resolved Audit Logs</div>
+                        <div id="statCompleted" class="text-2xl font-black text-green-600 mt-1">0</div>
+                    </div>
+                </section>
+
+                <section class="bg-white p-4 rounded-xl shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div class="w-full md:w-1/2">
+                        <input type="text" id="searchInput" oninput="renderAppEngine()" placeholder="Search terminal nodes by name, location..." class="w-full border border-slate-300 rounded-lg px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="w-full md:w-auto flex items-center gap-2">
+                        <select id="statusFilter" onchange="renderAppEngine()" class="border border-slate-300 rounded-lg px-3 py-2 bg-white text-sm outline-none">
+                            <option value="All">All Live Statuses</option>
+                            <option value="Operational">Operational</option>
+                            <option value="Issue Reported">Issue Reported</option>
+                            <option value="Under Maintenance">Under Maintenance</option>
+                        </select>
+                    </div>
+                </section>
+
+                <div>
+                    <h2 class="text-lg font-black text-slate-900 mb-3 flex items-center gap-2"> Operational Asset Arrays</h2>
+                    <div id="assetsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                </div>
+
+                <section class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h3 class="text-md font-bold uppercase tracking-wider text-slate-700 mb-4"> Permanent Operations Ledger Stream</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-bold">
+                                    <th class="p-3">Report ID</th>
+                                    <th class="p-3">Target Asset Node</th>
+                                    <th class="p-3">Location Anchor</th>
+                                    <th class="p-3">Telemetry Operator</th>
+                                    <th class="p-3">Timestamp</th>
+                                    <th class="p-3 text-right">State Marker</th>
+                                </tr>
+                            </thead>
+                            <tbody id="masterAuditLedgerBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div id="moduleView-assets" class="hidden space-y-4">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-black text-slate-900"> Enterprise Assets Diagnostic Matrix</h2>
+                    <button onclick="toggleModal('addAssetModal', true)" id="adminRegisterAssetBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold text-xs shadow transition hidden">
+                         Register New Asset
+                    </button>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-100 border-b border-slate-200 text-slate-600 uppercase font-bold tracking-wider">
+                                <th class="p-4">Asset Code</th>
+                                <th class="p-4">Descriptor Title</th>
+                                <th class="p-4">Location Anchor</th>
+                                <th class="p-4">Last Reported By</th>
+                                <th class="p-4">Assigned Technician</th>
+                                <th class="p-4">Status</th>
+                                <th class="p-4 text-center">Action Console</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assetsRegistryTableBody" class="divide-y divide-slate-100 font-medium"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="moduleView-schedules" class="hidden space-y-6">
+                <div class="border-b pb-3 flex justify-between items-center">
+                    <h2 class="text-xl font-black text-slate-900"> Scheduled Maintenance & Inspection Protocols</h2>
+                    <button onclick="openScheduleCreateModal()" id="adminProgramTaskBtn" class="bg-blue-600 text-white text-xs px-3 py-1.5 rounded-lg font-bold shadow hover:bg-blue-700 transition hidden">
+                         Program Inspection Task
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="font-black text-sm text-slate-900 uppercase tracking-wider mb-3">Quarterly Cycle</h3>
+                        <div id="scheduleBox-Quarterly" class="space-y-4"></div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="font-black text-sm text-slate-900 uppercase tracking-wider mb-3">Monthly Audit Review</h3>
+                        <div id="scheduleBox-Monthly" class="space-y-4"></div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 border-t-4 border-t-red-500 shadow-sm">
+                        <h3 class="font-black text-sm text-red-900 uppercase tracking-wider mb-3">Emergency Priority</h3>
+                        <div id="scheduleBox-Emergency" class="space-y-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="moduleView-technicians" class="hidden space-y-6">
+                <h2 class="text-xl font-black text-slate-900"> Technicians Advanced Statistics</h2>
+                <div id="techniciansGridContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+            </div>
+
+            <div id="moduleView-adminPanel" class="hidden space-y-6">
+                <h2 class="text-xl font-black text-slate-900"> Admin Dispatch Queue & Task Allocations</h2>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <div id="adminIssuesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+
+            <div id="moduleView-techPanel" class="hidden space-y-6">
+                <h2 class="text-xl font-black text-slate-900"> Technician Active Repair Work-orders</h2>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <div id="techIssuesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="assetDetailViewerModal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 relative border border-slate-200">
+            <button onclick="toggleModal('assetDetailViewerModal', false)" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+            <h3 class="text-lg font-black text-slate-900 border-b pb-2 mb-4"> Operational Asset Diagnostics</h3>
+            <div class="grid grid-cols-2 gap-4 text-xs font-semibold text-slate-600 bg-slate-50 p-4 rounded-xl mb-4">
+                <div><span class="block text-[10px] uppercase text-slate-400">Asset Title</span> <strong id="dtlAssetName" class="text-slate-900 text-sm"></strong></div>
+                <div><span class="block text-[10px] uppercase text-slate-400">Node Tag</span> <strong id="dtlAssetCode" class="text-slate-900 text-sm font-mono text-blue-600"></strong></div>
+                <div><span class="block text-[10px] uppercase text-slate-400">Location</span> <span id="dtlAssetLoc"></span></div>
+                <div><span class="block text-[10px] uppercase text-slate-400">Health State</span> <span id="dtlAssetStatus" class="inline-block font-bold px-2 py-0.5 rounded-full text-[10px]"></span></div>
+            </div>
+            <h4 class="text-xs uppercase font-black text-slate-400 mb-2">Diagnostic Event History</h4>
+            <div id="dtlHistoryLogBox" class="max-h-48 overflow-y-auto space-y-2 text-[11px]"></div>
+        </div>
+    </div>
+
+    <div id="addAssetModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 relative">
+            <h3 class="text-xl font-bold mb-4">Register Asset Node</h3>
+            <form onsubmit="createNewAsset(event)">
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Asset Unique Code*</label>
+                        <input type="text" id="newAssetCode" required placeholder="e.g., AC-99" class="w-full border p-2 rounded text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Asset Title*</label>
+                        <input type="text" id="newAssetName" required placeholder="e.g., Server Rack B" class="w-full border p-2 rounded text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Location Anchor*</label>
+                        <input type="text" id="newAssetLocation" required placeholder="e.g., Basement Room 2" class="w-full border p-2 rounded text-sm outline-none">
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-2 text-xs">
+                    <button type="button" onclick="toggleModal('addAssetModal', false)" class="px-4 py-2 border rounded">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded font-semibold shadow">Save Node</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="publicAssetModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-6 relative">
+            <button onclick="toggleModal('publicAssetModal', false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+            <div class="border-b pb-4 mb-4">
+                <h3 id="pubAssetName" class="text-2xl font-bold text-gray-900"></h3>
+                <p id="pubAssetCode" class="text-sm font-mono text-gray-500"></p>
+                <p id="pubAssetLoc" class="text-xs text-gray-400 mt-1"></p>
+            </div>
+            <div class="bg-red-50 border border-red-100 p-4 rounded-xl">
+                <h4 class="font-bold text-red-900 mb-2 text-sm"> File Failure Report / Complain</h4>
+                <form onsubmit="submitNewIssue(event)">
+                    <input type="hidden" id="issueAssetId">
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Complain Details / Issue Title*</label>
+                            <input type="text" id="issueTitle" required placeholder="Describe what went wrong..." class="w-full border p-2 rounded text-sm bg-white outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Your Full Name*</label>
+                            <input type="text" id="issueReporter" required placeholder="Enter your full name..." class="w-full border p-2 rounded text-sm bg-white outline-none">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full mt-4 bg-red-600 hover:bg-red-700 text-white py-2 rounded font-bold text-sm shadow transition">
+                        Submit Report to Admin Queue
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminAssignModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 relative">
+            <h3 class="text-xl font-bold mb-2">Admin Control Portal</h3>
+            <p class="text-xs text-gray-500 mb-4">Assign an authorized field technician to start maintenance.</p>
+            <form onsubmit="assignTechnicianAction(event)">
+                <input type="hidden" id="adminIssueId">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Choose Authorized Technician*</label>
+                        <select id="assignTechNameDropdown" class="w-full border border-slate-300 p-2 rounded-xl bg-white text-sm outline-none">
+                            </select>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-2 text-xs">
+                    <button type="button" onclick="toggleModal('adminAssignModal', false)" class="px-4 py-2 border rounded text-gray-600">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 font-semibold shadow">Confirm Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="techModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 relative">
+            <h3 class="text-xl font-bold mb-2">Technician Review Console</h3>
+            <p id="techAssetTitle" class="text-xs text-gray-500 mb-4"></p>
+            <form onsubmit="resolveActiveIssue(event)">
+                <input type="hidden" id="techIssueId">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Update Operational Status</label>
+                        <select id="techStatusUpdate" class="w-full border border-gray-300 p-2 rounded-xl bg-white text-sm font-semibold outline-none">
+                            <option value="Under Maintenance">🔧 Under Active Maintenance</option>
+                            <option value="Resolved"> Complete & Resolved</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Diagnostics / Closing Notes*</label>
+                        <textarea id="techNotes" required placeholder="Specify actions performed..." class="w-full border p-2 rounded text-sm h-24 outline-none"></textarea>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-2 text-xs">
+                    <button type="button" onclick="toggleModal('techModal', false)" class="px-4 py-2 border rounded text-slate-600">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded font-semibold shadow">Commit Action</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="scheduleCreateModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 relative">
+            <h3 class="text-xl font-bold mb-2">Create Inspection Schedule</h3>
+            <p class="text-xs text-gray-500 mb-4">Plan a new inspection or maintenance routine for the facility.</p>
+            <form onsubmit="createInspectionSchedule(event)">
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Inspection Title*</label>
+                        <input type="text" id="scheduleTitle" required placeholder="e.g. HVAC Safety Check" class="w-full border p-2 rounded text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Category*</label>
+                        <select id="scheduleType" class="w-full border border-slate-300 p-2 rounded-xl bg-white text-sm outline-none">
+                            <option value="Quarterly">Quarterly</option>
+                            <option value="Monthly">Monthly</option>
+                            <option value="Emergency">Emergency</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Location*</label>
+                        <input type="text" id="scheduleLocation" required placeholder="e.g. Block-A, Floor 2" class="w-full border p-2 rounded text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Due Date*</label>
+                        <input type="date" id="scheduleDueDate" required class="w-full border p-2 rounded text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Priority*</label>
+                        <select id="schedulePriority" class="w-full border border-slate-300 p-2 rounded-xl bg-white text-sm outline-none">
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-2 text-xs">
+                    <button type="button" onclick="toggleModal('scheduleCreateModal', false)" class="px-4 py-2 border rounded text-gray-600">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded font-semibold shadow">Save Schedule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="inspectionDetailModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 relative">
+            <h3 class="text-xl font-bold mb-2">Record Inspection Result</h3>
+            <p class="text-xs text-gray-500 mb-4">Add what the technician found after performing the inspection.</p>
+            <form onsubmit="saveInspectionDetail(event)">
+                <input type="hidden" id="inspectionScheduleId">
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Inspection Date*</label>
+                        <input type="date" id="inspectionDate" required class="w-full border p-2 rounded text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Result Status*</label>
+                        <select id="inspectionStatus" class="w-full border border-slate-300 p-2 rounded-xl bg-white text-sm outline-none">
+                            <option value="Completed">Completed</option>
+                            <option value="Needs Attention">Needs Attention</option>
+                            <option value="Scheduled">Scheduled</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Technician Name*</label>
+                        <input type="text" id="inspectionInspector" required placeholder="e.g. Engr. Asif" class="w-full border p-2 rounded text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-gray-500 mb-1">Details / Notes*</label>
+                        <textarea id="inspectionNotes" required placeholder="Write the inspection findings here..." class="w-full border p-2 rounded text-sm h-24 outline-none"></textarea>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-2 text-xs">
+                    <button type="button" onclick="toggleModal('inspectionDetailModal', false)" class="px-4 py-2 border rounded text-gray-600">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded font-semibold shadow">Save Result</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script src="./app.js"></script>
+    
+</body>
+</html>
